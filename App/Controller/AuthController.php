@@ -84,12 +84,15 @@ class AuthController
     //func logout
     public function logout()
     {
+        // Start session if not started
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
+        // Clear all session data
         $_SESSION = [];
 
+        // Delete session cookie
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
 
@@ -104,9 +107,10 @@ class AuthController
             );
         }
 
+        // Destroy session
         session_destroy();
 
+        // Redirect to login page
         header('Location: index.php?url=auth/login');
         exit;
     }
-}

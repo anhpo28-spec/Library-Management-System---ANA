@@ -1,5 +1,4 @@
 <?php
-
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
@@ -8,97 +7,83 @@
 
     require_once __DIR__ . '/../../../Config/database.php';
 
-    $prd = 0;
-
-    if (isset($_SESSION['cart'])) {
-        $prd = count($_SESSION['cart']);
-    }
+    $prd = isset($_SESSION['cart']) ? count($_SESSION['cart']) : 0;
 
     if (isset($_GET['ls'])) {
-        echo "<script type=\"text/javascript\">alert(\"Bạn đã đăng nhập thành công!\");</script>";
+        echo '<script type="text/javascript">alert("Bạn đã đăng nhập thành công!");</script>';
     }
 
+    $currentUser = $_SESSION['user'] ?? null;
 ?>
 
 <header>
-    <!-- /header-top -->
-    <!-- Menu ngang header -->
     <div class="container">
         <!-- Logo -->
         <div class="title">
-            <a href="index.php" title="Library Management System"> </a>
+            <a href="index.php" title="Library Management System"></a>
         </div>
-        <!-- /logo -->
+
         <div class="account">
-            <!-- Logo and search -->
             <div class="logo">
                 <!-- Logo -->
-                <span><img src="" alt="Logo">Library Management System</span>
+                <span><img src="" alt="Logo"> Library Management System</span>
                 
-                <!-- search -->
+                <!-- Search -->
                 <span><input type="text" placeholder="Search..."></span>
 
-                <!-- Login & logout -->
+                <!-- Login, Role Switch & Logout -->
                 <div class="row">
-                    <?php if (isset($_SESSION['username'])): ?>
-
-                        <!-- User information -->
+                    <?php if ($currentUser): ?>
                         <i class="fa fa-user fa-lg"></i>
-
                         <span>
-                            <?php echo htmlspecialchars($_SESSION['username']); ?>
+                            <?= htmlspecialchars($currentUser['name'], ENT_QUOTES, 'UTF-8') ?>
+                            <span class="badge bg-secondary ms-1">
+                                <?= htmlspecialchars($currentUser['active_role'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
                         </span>
 
-                        <!-- Logout button -->
-                        <form method="POST" action="index.php?url=auth/logout" style="display: inline;">
-                            <button type="submit" name="logout">
-                                <i class="fa fa-sign-out"></i>
-                                Đăng xuất
+                        <!-- Nút chuyển vai trò (Staff / Member) -->
+                        <?php if (!empty($currentUser['roles']) && count($currentUser['roles']) > 1): ?>
+                            <form method="POST" action="./index.php?route=switch-role" style="display: inline;">
+                                <?php if ($currentUser['active_role'] === 'staff'): ?>
+                                    <input type="hidden" name="role" value="member">
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Chuyển sang Member</button>
+                                <?php else: ?>
+                                    <input type="hidden" name="role" value="staff">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Quay lại Staff</button>
+                                <?php endif; ?>
+                            </form>
+                        <?php endif; ?>
+
+                        <!-- Nút đăng xuất -->
+                        <form method="POST" action="./index.php?route=logout" style="display: inline;">
+                            <button type="submit" name="logout" class="btn btn-link btn-sm">
+                                <i class="fa fa-sign-out"></i> Đăng xuất
                             </button>
                         </form>
-
-                        <?php else: ?>
-
-                            <i class="fa fa-user fa-lg"></i>
-                            <a href="../auth/login.php"> Đăng nhập </a>
-
-                            &nbsp;
-
-                            <i class="fa fa-users fa-lg"></i>
-                            <a href="..auth/register.php"> Đăng ký </a>
-
-                        <?php endif; ?>
+                    <?php else: ?>
+                        <i class="fa fa-user fa-lg"></i>
+                        <a href="./index.php?route=login">Đăng nhập</a>
+                        &nbsp;
+                        <i class="fa fa-users fa-lg"></i>
+                        <a href="./index.php?route=register">Đăng ký</a>
+                    <?php endif; ?>
                 </div>
-
             </div>
         </div>
         <div class="clearfix"></div>
 
-        <!-- Menu -->
+        <!-- Menu điều hướng -->
         <nav class="navbar navbar-default" role="navigation">
-            <div class="">
-                
-                <!-- nav -->
-                    <div class="nav">
-                    <p>Home</p>
-                    <p>Books & Rosources</p>
-                    <select name="" id="">
-                        <option value="">All</option>
-                        <option value="">Categories</option>
-                        <option value="">Resources</option>
-                    </select>
-                    </div>
-
-                
-
-                            </div>
-                        </div>
-                    </form>
-                </ul>
+            <div class="nav">
+                <a href="index.php">Home</a>
+                <a href="./index.php?route=books">Books &amp; Resources</a>
+                <select name="category" id="category-select">
+                    <option value="">All</option>
+                    <option value="categories">Categories</option>
+                    <option value="resources">Resources</option>
+                </select>
             </div>
-                
         </nav>
     </div>
-    <!-- /Menu ngang header -->
 </header>
-<!-- /header -->

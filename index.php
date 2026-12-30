@@ -1,6 +1,7 @@
 <?php
     require_once("Config/database.php");
     require_once __DIR__ . '/core/Router.php';
+    require_once("App/Views/auth/logout.php");
 
     $router = new Router($conn);
 
@@ -16,6 +17,7 @@
         'AuthController',
         'registerSubmit'
     );
+
 
     // Logout
    $router->post(

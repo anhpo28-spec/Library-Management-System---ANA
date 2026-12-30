@@ -6,7 +6,7 @@
 
 	// Create connection
 	$conn = mysqli_connect($host, $user, $password, $database);
-    echo "Connected successfully";
+    // echo "Connected successfully";
 
 	// Check connection
 	if (!$conn) {

@@ -4,110 +4,63 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-$route = $_GET['route'] ?? $_GET['action'] ?? '';
-
-require_once __DIR__ . '/../App/Controller/AuthController/AuthController.php';  
-
 require_once __DIR__ . '/../Config/database.php';
-require_once __DIR__ . '/../App/Controller/book-back/bookadd-back.php';
-require_once __DIR__ . '/../App/Controller/book-back/bookedit-back.php';
 
 $action = $_GET['action'] ?? '';
+$route = $_GET['route'] ?? $action;
 $id = (int) ($_GET['id'] ?? 0);
-//Book add
+
+// Book add / edit
 if ($action === 'book-add') {
+    require_once __DIR__ . '/../App/Controller/book-back/bookadd-back.php';
     (new BookAddController(new Book($conn)))->add();
     exit;
 }
-//book edit
-elseif ($action === 'book-edit') {
+if ($action === 'book-edit') {
+    require_once __DIR__ . '/../App/Controller/book-back/bookedit-back.php';
     (new BookEditController(new Book($conn)))->edit($id);
     exit;
-} 
-else {
-    echo 'Không tìm thấy trang';
 }
 
-    class Router
-    {
-        private $routes = [];
-        private $db;
+require_once __DIR__ . '/../App/Controller/AuthController.php';
 
-        // Constructor
-        public function __construct($db)
-        {
-            $this->db = $db;
-        }
+if ($route === '') {
+    $route = isset($_SESSION['user_id']) ? 'dashboard' : 'member-login';
+}
 
-        // Register GET route
-        public function get($route, $controller, $method)
-        {
-            $this->routes[$route] = [
-                'controller' => $controller,
-                'method' => $method,
-                'http_method' => 'GET'
-            ];
-        }
-
-        // Register POST route
-        public function post($route, $controller, $method)
-        {
-            $this->routes[$route] = [
-                'controller' => $controller,
-                'method' => $method,
-                'http_method' => 'POST'
-            ];
-        }
-    }
-
-     $authController = new AuthController();
+try {
+    $authController = new AuthController();
+    $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 
     switch ($route) {
         case 'register':
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $authController->register();
-            } else {
-                $authController->showRegister();
-            }
+            $isPost ? $authController->register() : $authController->showRegister();
             break;
-
-        case 'member-login':
-            $authController->showMemberLogin();
-            break;
-
-        case 'staff-login':
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $authController->staffLogin();
-            } else {
-                $authController->showStaffLogin();
-            }
-            break;
-
         case 'login':
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $authController->login();
-            } else {
-                $authController->showMemberLogin();
-            }
+        case 'member-login':
+            $authController->login();
             break;
-
+        case 'staff-login':
+            $authController->staffLogin();
+            break;
         case 'switch-role':
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                $authController->switchRole();
-            } else {
-                header('Location: ./index.php?route=member-login');
-            }
+            $authController->switchRole();
             break;
-
+        case 'logout':
+            $isPost ? $authController->logout() : header('Location: auth.php');
+            break;
         case 'dashboard':
             require __DIR__ . '/../App/Views/dashboard/index.php';
             break;
-
         case 'books':
             require __DIR__ . '/../App/Views/index.php';
             break;
-
         default:
-            $authController->showRegister();
-            break;
-    }   
+            http_response_code(404);
+            echo 'Không tìm thấy trang';
+    }
+} catch (mysqli_sql_exception $e) {
+    error_log('Auth: ' . $e->getMessage());
+    http_response_code(500);
+    echo 'Lỗi database. Chi tiết nằm trong log lỗi của PHP.';
+}

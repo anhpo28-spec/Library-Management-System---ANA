@@ -86,6 +86,10 @@
     <p class="sub">Sign in with your staff account to access the library management system.</p>
 
 
+    <?php if (!empty($error)): ?>
+    <p class="error"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
+
     <form method="POST" action="auth.php?action=staff-login">
         <label>Staff email</label>
         <input type="email" name="login" placeholder="Enter your staff email" required>
@@ -100,7 +104,7 @@
         <b>Need help signing in?</b><br>
         Contact your library administrator for help with your staff account.
     </div>
-    <a class="box back" href="./login.php?action=login">← Back to member login</a>
+    <a class="box back" href="auth.php?action=member-login">← Back to member login</a>
 </div>
 </body>
 </html>

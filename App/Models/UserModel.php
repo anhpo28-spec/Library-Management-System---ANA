@@ -5,7 +5,8 @@ class UserModel
 
     public function __construct()
     {
-        require __DIR__ . '/../../Config/auth_database.php';
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        require __DIR__ . '/../../Config/database.php';
         $this->conn = $conn;
     }
 
@@ -22,6 +23,8 @@ class UserModel
 
     public function addMember($fullName, $email, $phoneNumber, $password, $gender)
     {
+        $phoneNumber = $phoneNumber !== '' ? $phoneNumber : null;
+        $gender = $gender !== '' ? $gender : null;
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $sql = "INSERT INTO Users (FullName, Email, PhoneNumber, Passwords, Gender, Roles)
                 VALUES (?, ?, ?, ?, ?, 'Member')";

@@ -84,6 +84,13 @@
     <h1 class="center">Welcome back!</h1>
     <p class="sub center">Log in to your library account.</p>
 
+    <?php if (!empty($success)): ?>
+    <p class="success"><?= htmlspecialchars($success) ?></p>
+    <?php endif; ?>
+    <?php if (!empty($error)): ?>
+    <p class="error"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
+
     <form method="POST" action="auth.php?action=login">
         <label>Email</label>
         <input type="email" name="login" placeholder="Enter your email" required>
@@ -99,8 +106,8 @@
         <button type="submit">Log in</button>
     </form>
 
-    <p class="bottom">Don't have an account? <a href="./register.php?action=register">Sign up now</a></p>
-    <div class="box">Library staff? <a href="./staff-login.php?action=staff-login">Go to staff login →</a></div>
+    <p class="bottom">Don't have an account? <a href="auth.php?action=register">Sign up now</a></p>
+    <div class="box">Library staff? <a href="auth.php?action=staff-login">Go to staff login →</a></div>
 </div>
 </body>
 </html>

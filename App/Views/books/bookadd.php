@@ -298,67 +298,6 @@
             </div>
             <button type="reset" class="close">×</button>
         </div>
-
-        <!-- BOOK INFORMATION -->
-        <div class="content">
-        <?php if (isset($_GET['success'])): ?>
-        <p class="message">✓ Added book successfully!</p>
-        <script>history.replaceState(null, '', 'router.php?action=book-add');</script>
-        <?php endif; ?>
-
-            <h3 class="section-title">Book Information</h3>
-
-            <div class="book-grid">
-                <div class="field">
-                    <label for="BookTitle">Book Title <b>*</b></label>
-                    <input type="text" id="BookTitle" name="BookName" placeholder="Enter Book Title" maxlength="100" required>
-                </div>
-                <div class="field">
-                    <label for="Author">Author <b>*</b></label>
-                    <input type="text" id="Author" name="Author" placeholder="Enter Author Name" maxlength="50" required>
-                </div>
-                <div class="field">
-                    <label for="Category">Category <b>*</b></label>
-                    <select id="Category" name="CategoryID" required>
-                        <option value="">Select Category</option>
-                        <option value="1">Fiction</option>
-                        <option value="2">Fantasy</option>
-                        <option value="3">Science Fiction</option>
-                        <option value="4">Mystery</option>
-                        <option value="5">Technology</option>
-                        <option value="6">Self-Help</option>
-                        <option value="7">Science</option>
-                        <option value="8">History</option>
-                        <option value="9">Business</option>
-                        <option value="10">Children</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="Publisher">Publisher</label>
-                    <input type="text" id="Publisher" name="Publisher" placeholder="Enter Publisher" maxlength="100">
-                </div>
-                <div class="field">
-                    <label for="PublicationYear">Publication Year</label>
-                    <input type="number" id="PublicationYear" name="PublicationYear" placeholder="e.g., 2024">
-                </div>
-                <div class="field">
-                    <label for="ISBN">ISBN <b>*</b></label>
-                    <input type="text" id="ISBN" name="ISBN" placeholder="Enter ISBN" maxlength="13" required>
-                </div>
-                <div class="field">
-                    <label for="TotalQuantity">Total Quantity <b>*</b></label>
-                    <input type="number" id="TotalQuantity" name="TotalQuantity" placeholder="Enter Total Quantity" min="0" required>
-                </div>
-                <div class="field">
-                    <label for="img">Image</label>
-                    <input type="file" id="img" name="img" accept="image/*">
-                </div>
-            </div>
-                
-
-
-        </div>
-
     <div class="footer">
         <span class="note">* Required fields</span>
         <div class="buttons">

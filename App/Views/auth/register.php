@@ -168,14 +168,14 @@
             </div>
 
             <button type="submit">
-                Sign up
+                <a href="./login.php?action-login">Sign in</a>
             </button>
 
         </form>
 
         <p class="login-link">
             Have an account?
-            <a href="#">Log in</a>
+            <a href="./login.php?action-login">Log in</a>
         </p>
 
     </div>

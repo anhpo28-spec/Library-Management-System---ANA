@@ -225,13 +225,21 @@
                 gap: 10px;
             }
         }
+        .message, .error {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .message { background: #e7f1eb; color: #176b50; }
+        .error { background: #fdeaea; color: #b3261e; }
     </style>
        
 </head>
 
 <body>
 
-<form action="/Library-Management-System---ANA/core/router.php?action=book-add" method="POST" class="form-container" enctype="multipart/form-data">
+<form action="router.php?action=book-add" method="POST" class="form-container" enctype="multipart/form-data">
 
     <div class="head">
         <div class="icon">▤</div>
@@ -248,116 +256,55 @@
     <p class="message">✓ Added book successfully!</p>
     <script>history.replaceState(null, '', 'router.php?action=book-add');</script>
     <?php endif; ?>
+    <?php if (!empty($error)): ?>
+    <p class="error"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
 
         <h3 class="section-title">Book Information</h3>
 
         <div class="book-grid">
             <div class="field">
                 <label for="BookTitle">Book Title <b>*</b></label>
-                <input type="text" id="BookTitle" name="BookName" placeholder="Enter Book Title" maxlength="100" required>
+                <input type="text" id="BookTitle" name="BookName" value="<?= htmlspecialchars($_POST['BookName'] ?? '') ?>" placeholder="Enter Book Title" maxlength="100" required>
             </div>
             <div class="field">
                 <label for="Author">Author <b>*</b></label>
-                <input type="text" id="Author" name="Author" placeholder="Enter Author Name" maxlength="50" required>
+                <input type="text" id="Author" name="Author" value="<?= htmlspecialchars($_POST['Author'] ?? '') ?>" placeholder="Enter Author Name" maxlength="50" required>
             </div>
             <div class="field">
                 <label for="Category">Category <b>*</b></label>
                 <select id="Category" name="CategoryID" required>
                     <option value="">Select Category</option>
-                    <option value="1">Fiction</option>
-                    <option value="2">Fantasy</option>
-                    <option value="3">Science Fiction</option>
-                    <option value="4">Mystery</option>
-                    <option value="5">Technology</option>
-                    <option value="6">Self-Help</option>
-                    <option value="7">Science</option>
-                    <option value="8">History</option>
-                    <option value="9">Business</option>
-                    <option value="10">Children</option>
+                    <?php foreach ($categories as $c): ?>
+                    <option value="<?= (int) $c['CategoryID'] ?>"
+                        <?= ($_POST['CategoryID'] ?? '') == $c['CategoryID'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($c['NameCategory']) ?>
+                    </option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div class="field">
                 <label for="Publisher">Publisher</label>
-                <input type="text" id="Publisher" name="Publisher" placeholder="Enter Publisher" maxlength="100">
+                <input type="text" id="Publisher" name="Publisher" value="<?= htmlspecialchars($_POST['Publisher'] ?? '') ?>" placeholder="Enter Publisher" maxlength="100">
             </div>
             <div class="field">
                 <label for="PublicationYear">Publication Year</label>
-                <input type="number" id="PublicationYear" name="PublicationYear" placeholder="e.g., 2024">
+                <input type="number" id="PublicationYear" name="PublicationYear" value="<?= htmlspecialchars($_POST['PublicationYear'] ?? '') ?>" placeholder="e.g., 2024">
             </div>
             <div class="field">
                 <label for="ISBN">ISBN <b>*</b></label>
-                <input type="text" id="ISBN" name="ISBN" placeholder="Enter ISBN" maxlength="13" required>
+                <input type="text" id="ISBN" name="ISBN" value="<?= htmlspecialchars($_POST['ISBN'] ?? '') ?>" placeholder="Enter ISBN" maxlength="13" required>
             </div>
             <div class="field">
                 <label for="TotalQuantity">Total Quantity <b>*</b></label>
-                <input type="number" id="TotalQuantity" name="TotalQuantity" placeholder="Enter Total Quantity" min="0" required>
+                <input type="number" id="TotalQuantity" name="TotalQuantity" value="<?= htmlspecialchars($_POST['TotalQuantity'] ?? '') ?>" placeholder="Enter Total Quantity" min="0" required>
             </div>
             <div class="field">
                 <label for="img">Image</label>
                 <input type="file" id="img" name="img" accept="image/*">
             </div>
-            <button type="reset" class="close">×</button>
         </div>
-
-        <!-- BOOK INFORMATION -->
-        <div class="content">
-        <?php if (isset($_GET['success'])): ?>
-        <p class="message">✓ Added book successfully!</p>
-        <script>history.replaceState(null, '', 'router.php?action=book-add');</script>
-        <?php endif; ?>
-
-            <h3 class="section-title">Book Information</h3>
-
-            <div class="book-grid">
-                <div class="field">
-                    <label for="BookTitle">Book Title <b>*</b></label>
-                    <input type="text" id="BookTitle" name="BookName" placeholder="Enter Book Title" maxlength="100" required>
-                </div>
-                <div class="field">
-                    <label for="Author">Author <b>*</b></label>
-                    <input type="text" id="Author" name="Author" placeholder="Enter Author Name" maxlength="50" required>
-                </div>
-                <div class="field">
-                    <label for="Category">Category <b>*</b></label>
-                    <select id="Category" name="CategoryID" required>
-                        <option value="">Select Category</option>
-                        <option value="1">Fiction</option>
-                        <option value="2">Fantasy</option>
-                        <option value="3">Science Fiction</option>
-                        <option value="4">Mystery</option>
-                        <option value="5">Technology</option>
-                        <option value="6">Self-Help</option>
-                        <option value="7">Science</option>
-                        <option value="8">History</option>
-                        <option value="9">Business</option>
-                        <option value="10">Children</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="Publisher">Publisher</label>
-                    <input type="text" id="Publisher" name="Publisher" placeholder="Enter Publisher" maxlength="100">
-                </div>
-                <div class="field">
-                    <label for="PublicationYear">Publication Year</label>
-                    <input type="number" id="PublicationYear" name="PublicationYear" placeholder="e.g., 2024">
-                </div>
-                <div class="field">
-                    <label for="ISBN">ISBN <b>*</b></label>
-                    <input type="text" id="ISBN" name="ISBN" placeholder="Enter ISBN" maxlength="13" required>
-                </div>
-                <div class="field">
-                    <label for="TotalQuantity">Total Quantity <b>*</b></label>
-                    <input type="number" id="TotalQuantity" name="TotalQuantity" placeholder="Enter Total Quantity" min="0" required>
-                </div>
-                <div class="field">
-                    <label for="img">Image</label>
-                    <input type="file" id="img" name="img" accept="image/*">
-                </div>
-            </div>
-                
-
-
-        </div>
+    </div>
 
     <div class="footer">
         <span class="note">* Required fields</span>
@@ -365,8 +312,9 @@
             <button type="reset" class="cancel">Cancel</button>
             <button type="submit" class="add">＋ Add Book</button>
         </div>
+    </div>
 
-    </form>
+</form>
 
 </body>
 </html>

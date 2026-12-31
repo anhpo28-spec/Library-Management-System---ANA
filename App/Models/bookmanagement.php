@@ -1,35 +1,43 @@
 <?php
 class Book
 {
-    public function __construct(private mysqli $conn) {}
+    private $conn;   
 
-    // ===== ADD BOOK =====
-    public function insert(array $values): bool
+    public function __construct($conn)
     {
-        $sql = 'INSERT INTO books (BookName, Author, CategoryID, TotalQuantity, ISBN, Image,
-                    Publisher, PublicationYear)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
-        return $this->conn->prepare($sql)->execute($values);
+        $this->conn = $conn;
     }
-
-    // ===== EDIT BOOK =====
-    public function find(int $id): ?array
+    // Thêm sách
+    public function insert($data)
     {
-        $stmt = $this->conn->prepare('SELECT * FROM books WHERE BookID = ?');
+        $sql = "INSERT INTO books
+                (BookName, Author, CategoryID, TotalQuantity, ISBN, Image, Publisher, PublicationYear)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute($data);
+    }
+    // sửa sách
+    public function find($id)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM books WHERE BookID = ?");
         $stmt->execute([$id]);
         return $stmt->get_result()->fetch_assoc();
     }
 
-    public function categories(): array
+
+    public function categories()
     {
-        return $this->conn->query('SELECT * FROM categories')->fetch_all(MYSQLI_ASSOC);
+        $result = $this->conn->query("SELECT * FROM categories");
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    public function update(array $values): bool
+    public function update($data)
     {
-        $sql = 'UPDATE books SET BookName = ?, Author = ?, CategoryID = ?, TotalQuantity = ?,
+        $sql = "UPDATE books SET
+                    BookName = ?, Author = ?, CategoryID = ?, TotalQuantity = ?,
                     ISBN = ?, Image = COALESCE(?, Image), Publisher = ?, PublicationYear = ?
-                WHERE BookID = ?';
-        return $this->conn->prepare($sql)->execute($values);
+                WHERE BookID = ?";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute($data);
     }
 }

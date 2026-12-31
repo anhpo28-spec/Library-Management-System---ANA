@@ -231,7 +231,7 @@
 
 <body>
 
-<form action="/finalproject/Library-Management-System---ANA/core/router.php?action=book-add" method="POST" class="form-container" enctype="multipart/form-data">
+<form action="/Library-Management-System---ANA/core/router.php?action=book-add" method="POST" class="form-container" enctype="multipart/form-data">
 
     <!-- HEADER -->
     <div class="head">

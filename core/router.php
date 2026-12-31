@@ -17,10 +17,14 @@ $id = (int) ($_GET['id'] ?? 0);
 //Book add
 if ($action === 'book-add') {
     (new BookAddController(new Book($conn)))->add();
+    exit;
+}
 //book edit
-} elseif ($action === 'book-edit') {
+elseif ($action === 'book-edit') {
     (new BookEditController(new Book($conn)))->edit($id);
-} else {
+    exit;
+} 
+else {
     echo 'Không tìm thấy trang';
 }
 

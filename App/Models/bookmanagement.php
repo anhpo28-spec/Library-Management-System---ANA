@@ -7,20 +7,22 @@ class Book
     {
         $this->conn = $conn;
     }
-    // Thêm sách
+    // Add books
     public function insert($data)
     {
         $sql = "INSERT INTO books
                 (BookName, Author, CategoryID, TotalQuantity, ISBN, Image, Publisher, PublicationYear)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->conn->prepare($sql);
-        return $stmt->execute($data);
+        $stmt->bind_param('ssiissss', ...$data);
+        return $stmt->execute();
     }
-    // sửa sách
+    // Edit books
     public function find($id)
     {
         $stmt = $this->conn->prepare("SELECT * FROM books WHERE BookID = ?");
-        $stmt->execute([$id]);
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
         return $stmt->get_result()->fetch_assoc();
     }
 
@@ -38,6 +40,7 @@ class Book
                     ISBN = ?, Image = COALESCE(?, Image), Publisher = ?, PublicationYear = ?
                 WHERE BookID = ?";
         $stmt = $this->conn->prepare($sql);
-        return $stmt->execute($data);
+        $stmt->bind_param('ssiissssi', ...$data);
+        return $stmt->execute();
     }
 }

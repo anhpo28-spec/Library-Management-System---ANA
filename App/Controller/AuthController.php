@@ -1,117 +1,152 @@
 <?php
-
-require_once __DIR__ . '/../Models/user.php';
+require_once __DIR__ . '/../Models/UserModel.php';
 
 class AuthController
 {
+    private $userModel;
 
-    private $user;
-
-    // Constructor
-    public function __construct($db)
+    public function __construct()
     {
-        $this->user = new User($db);
+        $this->userModel = new UserModel();
     }
 
-    // Show register page
+    // Login member
+    public function login()
+    {
+        $error = '';
+        $success = '';
+        if (isset($_GET['registered'])) {
+            $success = 'Sign up successful. Please log in.';
+        }
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $error = $this->checkLogin('member');
+        }
+        require __DIR__ . '/../Views/auth/login.php';
+    }
+
+    public function showMemberLogin()
+    {
+        $error = '';
+        $success = '';
+        require __DIR__ . '/../Views/auth/login.php';
+    }
+
+    public function showStaffLogin()
+    {
+        $error = '';
+        require __DIR__ . '/../Views/auth/staff-login.php';
+    }
+
+    public function showRegister()
+    {
+        $error = '';
+        $fullName = '';
+        $email = '';
+        $phoneNumber = '';
+        $gender = '';
+        require __DIR__ . '/../Views/auth/register.php';
+    }
+
+    public function switchRole()
+    {
+        header('Location: auth.php?action=member-login');
+        exit;
+    }
+
+    // Login staff
+    public function staffLogin()
+    {
+        $error = '';
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $error = $this->checkLogin('staff');
+        }
+        require __DIR__ . '/../Views/auth/staff-login.php';
+    }
+
+    // Use the same form, but different roles
+    private function checkLogin($role)
+    {
+        $email = trim($_POST['login'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        $user = $this->userModel->findUser($email);
+
+        if (!$user || $user['role'] !== $role) {
+            return 'Wrong account or password.';
+        }
+
+        $passwordHash = $user['password'];
+        if (!password_verify($password, $passwordHash)) {
+            if (password_get_info($passwordHash)['algoName'] !== 'unknown'
+                || !hash_equals($passwordHash, $password)) {
+                return 'Wrong account or password.';
+            }
+
+            if (!$this->userModel->updatePassword($user['id'], password_hash($password, PASSWORD_DEFAULT))) {
+                return 'Could not securely update your password. Please try again or contact the administrator.';
+            }
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['role'] = $user['role'];
+        // header.php read information from $_SESSION['user']
+        $_SESSION['user'] = [
+            'name' => $user['full_name'],
+            'active_role' => $user['role'],
+            'roles' => [$user['role']],
+        ];
+
+        header('Location: index.php');
+        exit;
+    }
+
+    // Register
     public function register()
     {
-        require_once __DIR__ . '/../Views/auth/register.php';
+        $error = '';
+        $fullName = '';
+        $email = '';
+        $phoneNumber = '';
+        $gender = '';
+
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $fullName = trim($_POST['full_name'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $phoneNumber = trim($_POST['phone_number'] ?? '');
+            $gender = $_POST['gender'] ?? '';
+            $password = $_POST['password'] ?? '';
+            $confirm = $_POST['confirm_password'] ?? '';
+            $phoneDigits = preg_replace('/\D+/', '', $phoneNumber);
+
+            if ($fullName == '' || $email == '' || $password == '') {
+                $error = 'Please fill in all fields.';
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $error = 'Email is not valid.';
+            } elseif (strlen($password) < 6) {
+                $error = 'Password must be at least 6 characters.';
+            } elseif ($password != $confirm) {
+                $error = 'Passwords do not match.';
+            } elseif (!isset($_POST['agree'])) {
+                $error = 'Please agree to the Terms of Use.';
+            } elseif ($this->userModel->findUser($email)) {
+                $error = 'This email is already registered.';
+            } else {
+                if ($this->userModel->addMember($fullName, $email, $phoneNumber, $password, $gender)) {
+                    header('Location: auth.php?action=login&registered=1');
+                    exit;
+                }
+                $error = 'Unable to create the account. Please try again.';
+            }
+        }
+        require __DIR__ . '/../Views/auth/register.php';
     }
 
-
-    // func register
-    public function registerSubmit()
-    {
-        // Only accept POST request
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-
-        // Get data from form
-        $fullName = trim($_POST['full_name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $confirmPassword = $_POST['confirm_password'] ?? '';
-
-        // Check empty fields
-        if (
-            $fullName === '' ||
-            $email === '' ||
-            $password === '' ||
-            $confirmPassword === ''
-        ) {
-            exit('Please fill in all fields!');
-        }
-
-        // Validate email
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            exit('Invalid email address!');
-        }
-
-        // Check password confirmation
-        if ($password !== $confirmPassword) {
-            exit('Passwords do not match!');
-        }
-
-        // Check email exists
-        if ($this->user->emailExists($email)) {
-            exit('Email already exists!');
-        }
-
-        // Hash password
-        $hashedPassword = password_hash(
-            $password,
-            PASSWORD_DEFAULT
-        );
-
-        // Save user to database
-        $result = $this->user->register(
-            $fullName,
-            $email,
-            $hashedPassword
-        );
-
-        // Check result
-        if ($result) {
-            echo "Registration successful!";
-        } else {
-            echo "Registration failed!";
-        }
-    }
-
-    //func logout
     public function logout()
     {
-        // Start session if not started
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-
-        // Clear all session data
-        $_SESSION = [];
-
-        // Delete session cookie
-        if (ini_get('session.use_cookies')) {
-            $params = session_get_cookie_params();
-
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params['path'],
-                $params['domain'],
-                $params['secure'],
-                $params['httponly']
-            );
-        }
-
-        // Destroy session
         session_destroy();
-
-        // Redirect to login page
-        header('Location: index.php?url=auth/login');
+        header('Location: auth.php');
         exit;
     }
 }

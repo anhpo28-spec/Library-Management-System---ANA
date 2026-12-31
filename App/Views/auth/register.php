@@ -54,7 +54,9 @@
 
         input[type="text"],
         input[type="email"],
-        input[type="password"] {
+        input[type="password"],
+        input[type="tel"],
+        select {
             width: 100%;
             padding: 14px;
             border: 1px solid #ddd;
@@ -105,6 +107,12 @@
             text-decoration: none;
             margin-left: 8px;
         }
+        .error {
+            background: #fdeaea;
+            color: #b3261e;
+            padding: 12px;
+            border-radius: 9px;
+        }
     </style>
 </head>
 
@@ -118,13 +126,18 @@
             Fill in your details to become a library member.
         </p>
 
-        <form method="POST" action="index.php?url=auth/register-submit">
+        <?php if (!empty($error)): ?>
+        <p class="error"><?= htmlspecialchars($error) ?></p>
+        <?php endif; ?>
+
+        <form method="POST" action="auth.php?action=register">
 
             <div class="form-group">
                 <label>Full Name</label>
                 <input
                     type="text"
                     name="full_name"
+                    value="<?= htmlspecialchars($fullName) ?>"
                     placeholder="e.g., Your name.."
                     required
                 >
@@ -135,6 +148,7 @@
                 <input
                     type="email"
                     name="email"
+                    value="<?= htmlspecialchars($email) ?>"
                     placeholder="yourname@email.vn"
                     required
                 >
@@ -161,21 +175,21 @@
             </div>
 
             <div class="terms">
-                <input type="checkbox" name="terms" required>
+                <input type="checkbox" name="agree" required>
                 <span>
                     I agree to the Terms of Use and Privacy Policy.
                 </span>
             </div>
 
             <button type="submit">
-                <a href="./login.php?action-login">Sign in</a>
+                Sign up
             </button>
 
         </form>
 
         <p class="login-link">
             Have an account?
-            <a href="./login.php?action-login">Log in</a>
+            <a href="auth.php?action=member-login">Log in</a>
         </p>
 
     </div>

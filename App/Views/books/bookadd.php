@@ -233,7 +233,6 @@
 
 <form action="/Library-Management-System---ANA/core/router.php?action=book-add" method="POST" class="form-container" enctype="multipart/form-data">
 
-    <!-- HEADER -->
     <div class="head">
         <div class="icon">▤</div>
         <div class="head-content">
@@ -244,7 +243,6 @@
         <button type="reset" class="close">×</button>
     </div>
 
-    <!-- BOOK INFORMATION -->
     <div class="content">
     <?php if (isset($_GET['success'])): ?>
     <p class="message">✓ Added book successfully!</p>
@@ -304,7 +302,6 @@
 
     </div>
 
-    <!-- FOOTER -->
     <div class="footer">
         <span class="note">* Required fields</span>
         <div class="buttons">

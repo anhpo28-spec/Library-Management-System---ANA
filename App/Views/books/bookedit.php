@@ -232,7 +232,6 @@
 <form action="router.php?action=book-edit&id=<?= (int) $book['BookID'] ?>" method="POST" class="form-container"
       enctype="multipart/form-data">
 
-    <!-- HEADER -->
     <div class="head">
 
         <div class="icon">✏️</div>
@@ -251,7 +250,6 @@
     <script>history.replaceState(null, '', 'router.php?action=book-edit&id=<?= (int) $book['BookID'] ?>');</script>
     <?php endif; ?>
 
-    <!-- BOOK INFORMATION -->
     <div class="content">
 
         <h3 class="section-title">Book Information</h3>
